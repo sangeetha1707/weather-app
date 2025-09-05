@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cute Weather App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(to top, #fbc2eb, #a6c1ee);
+      transition: background 0.5s ease;
+    }
+
+    .app {
+      background: #ffffffcc;
+      padding: 2rem;
+      border-radius: 2rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 320px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #444;
+      margin-bottom: 1rem;
+    }
+
+    input {
+      padding: 0.6rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 1rem;
+      font-size: 1rem;
+      outline: none;
+      margin:10px;
+    }
+
+    button {
+      margin-left: 0.5rem;
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 1rem;
+      background: #ffb6c1;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #ff91a4;
+    }
+
+    .weather-card {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 1.5rem;
+      background: #fff5f7;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .temp {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+
+    .desc {
+      font-size: 1.2rem;
+      text-transform: capitalize;
+      color: #666;
+    }
+
+    .quote {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>☁️ Weather & Whimsy ☀️</h1>
+    <input type="text" id="cityInput" placeholder="Enter city..." />
+    <button onclick="fetchWeather()">Get Weather</button>
+    <div id="weather" class="weather-card" style="display:none;">
+      <div id="emoji" style="font-size:2.5rem;">🌤️</div>
+      <div class="temp" id="temp"></div>
+      <div class="desc" id="desc"></div>
+      <div class="quote" id="quote"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "13ccfa7dbd392440e6905750583e13ef"; // <-- replace with your OpenWeather API key
+
+    async function fetchWeather() {
+      const city = document.getElementById("cityInput").value;
+      if (!city) return alert("Please enter a city name 🌸");
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod !== 200) {
+          alert("City not found! Try again 🌼");
+          return;
+        }
+
+        const temp = Math.round(data.main.temp);
+        const weather = data.weather[0].description;
+        const weatherBox = document.getElementById("weather");
+        weatherBox.style.display = "block";
+
+        document.getElementById("temp").innerText = `${temp}°C`;
+        document.getElementById("desc").innerText = weather;
+        document.getElementById("emoji").innerText = getEmoji(weather);
+        document.getElementById("quote").innerText = getQuote(weather);
+
+        setBackground(weather);
+      } catch (err) {
+        console.error(err);
+        alert("Something went wrong 😢");
+      }
+    }
+
+    function getEmoji(weather) {
+      if (weather.includes("rain")) return "🌧️";
+      if (weather.includes("cloud")) return "☁️";
+      if (weather.includes("clear")) return "☀️";
+      if (weather.includes("snow")) return "❄️";
+      return "🌤️";
+    }
+
+    function getQuote(weather) {
+      if (weather.includes("rain")) return "Perfect day for tea and a book ☕📖";
+      if (weather.includes("cloud")) return "Soft skies, cozy vibes ☁️✨";
+      if (weather.includes("clear")) return "Shine bright like the sun ☀️🌸";
+      if (weather.includes("snow")) return "Fluffy magic all around ❄️💙";
+      return "Weather is a mood, choose yours 🌈";
+    }
+
+    function setBackground(weather) {
+      if (weather.includes("rain")) {
+        document.body.style.background = "linear-gradient(to top, #a1c4fd, #c2e9fb)";
+      } else if (weather.includes("cloud")) {
+        document.body.style.background = "linear-gradient(to top, #d7d2cc, #304352)";
+      } else if (weather.includes("clear")) {
+        document.body.style.background = "linear-gradient(to top, #fbc2eb, #a6c1ee)";
+      } else {
+        document.body.style.background = "linear-gradient(to top, #d299c2, #fef9d7)";
+      }
+    }
+  </script>
+</body>
+</html>
